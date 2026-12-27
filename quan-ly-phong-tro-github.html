@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Quản lý Phòng Trọ</title>
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ec; --ink:#1c2620; --muted:#68766c;
+  --line:#dde4db; --brand:#1e7a4f; --brand-dark:#145c3a; --brand-soft:#e2f2e7;
+  --amber:#b45309; --amber-soft:#fdf0dc; --red:#b3261e; --red-soft:#fbe7e5;
+  --blue:#1d5fa8; --blue-soft:#e3eefb; --grey-soft:#e8ebe8;
+  --shadow:0 10px 30px rgba(20,50,35,.12); --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101511; --surface:#1a211c; --surface2:#232c26; --ink:#e8efe9; --muted:#9fb0a3;
+    --line:#2e3a31; --brand:#3cb67c; --brand-dark:#2a9a66; --brand-soft:#173527;
+    --amber:#f0b26b; --amber-soft:#3a2a14; --red:#f08a83; --red-soft:#3d1d1a;
+    --blue:#8fc0f2; --blue-soft:#1b2f47; --grey-soft:#2a332c;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 24px);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+
+/* Header */
+header{background:linear-gradient(150deg,var(--brand-dark),var(--brand));color:#fff;padding:20px 0 18px}
+.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.house-name{font-size:24px;font-weight:800;line-height:1.2;margin:0;word-break:break-word}
+.house-sub{opacity:.88;font-size:13.5px;margin-top:4px}
+.icon-btn{
+  flex:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;
+}
+.icon-btn svg{width:22px;height:22px}
+.month-nav{display:flex;align-items:center;gap:10px;margin-top:16px}
+.month-nav button{
+  width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;
+}
+.month-label{flex:1;text-align:center;font-weight:700;font-size:17px}
+.month-label small{display:block;font-weight:500;opacity:.85;font-size:12.5px;margin-top:2px}
+
+/* Summary */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-2px 0 0;padding-top:16px}
+.sum-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 12px}
+.sum-card .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.sum-card .v{font-size:clamp(16px,4.6vw,24px);font-weight:800;margin-top:4px;white-space:nowrap}
+.sum-card.due .v{color:var(--amber)} .sum-card.got .v{color:var(--brand)}
+.progress{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:12px 0 6px}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .3s}
+.progress-note{font-size:13px;color:var(--muted)}
+
+/* Toolbar */
+.toolbar{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.search{flex:1;min-width:170px;position:relative}
+.search input{
+  width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  padding:10px 12px 10px 38px;font-size:15px;
+}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 4px}
+.chip{
+  flex:none;min-height:38px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);
+  background:var(--surface);font-size:14px;font-weight:600;color:var(--muted);
+}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Rooms */
+.floor-title{font-size:16px;font-weight:800;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.floor-title span{font-size:13px;color:var(--muted);font-weight:600}
+.rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.rooms{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:920px){.rooms{grid-template-columns:repeat(4,1fr)}}
+.room{
+  text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;min-height:118px;display:flex;flex-direction:column;gap:5px;width:100%;
+}
+.room:active{transform:scale(.985)}
+.room-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.room-no{font-size:20px;font-weight:800}
+.badge{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.b-unread{background:var(--amber-soft);color:var(--amber)}
+.b-unpaid{background:var(--red-soft);color:var(--red)}
+.b-partial{background:var(--blue-soft);color:var(--blue)}
+.b-paid{background:var(--brand-soft);color:var(--brand)}
+.b-vacant{background:var(--grey-soft);color:var(--muted)}
+.room-tenant{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-total{margin-top:auto;font-size:16.5px;font-weight:800}
+.room-total small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.room.vacant{opacity:.72}
+.empty-note{color:var(--muted);text-align:center;padding:36px 10px;font-size:15px}
+.foot-note{color:var(--muted);font-size:13px;text-align:center;margin:30px 10px 0;line-height:1.55}
+
+/* Sheet / modal */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,18,13,.55);z-index:40;display:none;
+  align-items:flex-end;justify-content:center;
+}
+.overlay.open{display:flex}
+.sheet{
+  background:var(--bg);width:100%;max-width:640px;max-height:94dvh;overflow-y:auto;
+  border-radius:22px 22px 0 0;padding:10px 18px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
+  animation:up .22s ease;
+}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:22px;max-height:92dvh}}
+@keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}.progress i{transition:none}}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheet-head h2{margin:0;font-size:21px}
+.close-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:18px}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px;margin:12px 0 4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--muted);font-size:14.5px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.field{margin-top:14px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.field .hint{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:5px}
+.field input,.field select,.field textarea{
+  width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  padding:11px 12px;font-size:16px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.warn{display:none;background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin-top:14px}
+.warn.show{display:block}
+.bill{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px;margin-top:18px}
+.bill-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.bill-row:last-child{border-bottom:0}
+.bill-row .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+.bill-row .amt{font-weight:700;white-space:nowrap}
+.bill-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;font-size:17px;font-weight:800}
+.bill-total .amt{color:var(--brand);font-size:21px}
+.remain-line{font-size:14px;font-weight:700;padding:0 0 12px;text-align:right}
+.btn{
+  min-height:50px;border-radius:13px;border:1px solid var(--line);background:var(--surface);
+  font-weight:700;font-size:15px;padding:12px 16px;width:100%;
+}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.danger{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.section-title{font-size:15px;font-weight:800;margin:24px 0 2px}
+.auto-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px}
+.toast{
+  position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
+  transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;
+  font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <h1 class="house-name" id="houseName">Nhà trọ của tôi</h1>
+        <div class="house-sub">4 tầng · 28 phòng (101–407)</div>
+      </div>
+      <button class="icon-btn" id="openSettings" aria-label="Cài đặt giá và sao lưu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.72.83 1.31 1.55 1.51.62.2 1.3.07 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.72.79 1.31 1.51 1.51H21a2 2 0 1 1 0 4h-.09c-.72.24-1.31.83-1.51 1.49z"/></svg>
+      </button>
+    </div>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="Tháng trước">‹</button>
+      <div class="month-label"><span id="monthLabel">Tháng</span><small>Chạm vào phòng để nhập số điện, nước</small></div>
+      <button id="nextMonth" aria-label="Tháng sau">›</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary" aria-label="Tổng kết tháng">
+    <div class="sum-card"><div class="k">Phải thu</div><div class="v" id="sumDue">0đ</div></div>
+    <div class="sum-card got"><div class="k">Đã thu</div><div class="v" id="sumGot">0đ</div></div>
+    <div class="sum-card due"><div class="k">Còn thiếu</div><div class="v" id="sumLeft">0đ</div></div>
+  </section>
+  <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+  <div class="progress-note" id="progressNote"></div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Tìm phòng hoặc tên khách…" autocomplete="off">
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div id="floors"></div>
+  <p class="foot-note">Dữ liệu lưu ngay trên điện thoại/máy của bạn.<br>Vào ⚙ Cài đặt để xuất file sao lưu, tránh mất dữ liệu khi đổi máy.</p>
+</main>
+
+<!-- Room editor -->
+<div class="overlay" id="roomOverlay" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="roomTitle">Phòng 101</h2>
+      <button class="close-btn" data-close aria-label="Đóng">✕</button>
+    </div>
+    <div class="seg" id="vacantSeg">
+      <button type="button" data-v="0">Đang thuê</button>
+      <button type="button" data-v="1">Phòng trống</button>
+    </div>
+
+    <div id="roomFields">
+      <div class="grid2">
+        <div class="field"><label for="fTenant">Tên khách thuê</label><input id="fTenant" type="text" placeholder="VD: Nguyễn Văn A" autocomplete="off"></div>
+        <div class="field"><label for="fPhone">Số điện thoại</label><input id="fPhone" type="tel" placeholder="09…" autocomplete="off"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="fPeople">Số người ở</label><input id="fPeople" type="number" inputmode="numeric" min="0" step="1"></div>
+        <div class="field"><label for="fVehicles">Số xe gửi</label><input id="fVehicles" type="number" inputmode="numeric" min="0" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="fRent">Giá phòng riêng (đ/tháng)</label>
+        <input id="fRent" type="number" inputmode="numeric" min="0" step="1000">
+        <div class="hint" id="rentHint"></div>
+      </div>
+
+      <div class="section-title">Số điện</div>
+      <div class="grid2">
+        <div class="field"><label for="fElecOld">Số cũ (kWh)</label><input id="fElecOld" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div class="field"><label for="fElecNew">Số mới (kWh)</label><input id="fElecNew" type="number" inputmode="decimal" min="0" step="any" placeholder="Chưa nhập"></div>
+      </div>
+
+      <div id="waterMeterFields">
+        <div class="section-title">Số nước</div>
+        <div class="grid2">
+          <div class="field"><label for="fWaterOld">Số cũ (m³)</label><input id="fWaterOld" type="number" inputmode="decimal" min="0" step="any"></div>
+          <div class="field"><label for="fWaterNew">Số mới (m³)</label><input id="fWaterNew" type="number" inputmode="decimal" min="0" step="any" placeholder="Chưa nhập"></div>
+        </div>
+      </div>
+      <p class="hint" id="waterPersonNote" style="display:none;color:var(--muted);font-size:13px;margin-top:14px"></p>
+
+      <div class="grid2">
+        <div class="field"><label for="fOther">Phí khác (đ)</label><input id="fOther" type="number" inputmode="numeric" step="1000" placeholder="0"></div>
+        <div class="field"><label for="fOtherNote">Ghi chú phí khác</label><input id="fOtherNote" type="text" placeholder="VD: sửa bóng đèn" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="fNote">Ghi chú phòng</label><input id="fNote" type="text" placeholder="VD: hẹn đóng tiền ngày 5" autocomplete="off"></div>
+
+      <div class="warn" id="readWarn">Số mới nhỏ hơn số cũ — kiểm tra lại số điện/nước nhé. Phần chênh lệch âm đang tính bằng 0.</div>
+
+      <div class="bill" id="billBox"></div>
+
+      <div class="field">
+        <label for="fPaid">Đã thu (đ)</label>
+        <input id="fPaid" type="number" inputmode="numeric" min="0" step="1000" placeholder="0">
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnUnpaid" type="button">Chưa thu tiền</button>
+        <button class="btn primary" id="btnPaidFull" type="button">Đã thu đủ ✓</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnCopyBill" type="button">Chép hoá đơn gửi Zalo</button>
+        <button class="btn" data-close type="button">Xong</button>
+      </div>
+      <p class="auto-note">Mọi thay đổi tự lưu ngay trên máy này.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Cài đặt</h2>
+      <button class="close-btn" data-close aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="field"><label for="sHouse">Tên nhà trọ</label><input id="sHouse" type="text" autocomplete="off"></div>
+    <div class="grid2">
+      <div class="field"><label for="sRent">Giá phòng mặc định (đ/tháng)</label><input id="sRent" type="number" inputmode="numeric" min="0" step="1000"></div>
+      <div class="field"><label for="sElec">Giá điện (đ/kWh)</label><input id="sElec" type="number" inputmode="numeric" min="0" step="100"></div>
+    </div>
+    <div class="field">
+      <label for="sWaterMode">Cách tính tiền nước</label>
+      <select id="sWaterMode">
+        <option value="meter">Theo đồng hồ (đ/m³)</option>
+        <option value="person">Theo đầu người (đ/người/tháng)</option>
+      </select>
+    </div>
+    <div class="field"><label for="sWater" id="sWaterLabel">Giá nước (đ/m³)</label><input id="sWater" type="number" inputmode="numeric" min="0" step="500"></div>
+    <div class="grid2">
+      <div class="field"><label for="sWifi">Wifi (đ/phòng/tháng)</label><input id="sWifi" type="number" inputmode="numeric" min="0" step="1000"></div>
+      <div class="field"><label for="sTrash">Tiền rác (đ/phòng/tháng)</label><input id="sTrash" type="number" inputmode="numeric" min="0" step="1000"></div>
+      <div class="field"><label for="sParking">Gửi xe (đ/xe/tháng)</label><input id="sParking" type="number" inputmode="numeric" min="0" step="1000"></div>
+      <div class="field"><label for="sService">Phí dịch vụ (đ/phòng/tháng)</label><input id="sService" type="number" inputmode="numeric" min="0" step="1000"></div>
+    </div>
+    <p class="auto-note" style="text-align:left">Giá trên áp dụng cho mọi phòng; phòng nào giá khác thì sửa riêng trong phòng đó. Để 0 nếu không thu khoản đó.</p>
+
+    <div class="section-title">Sao lưu dữ liệu</div>
+    <p class="hint" style="color:var(--muted);font-size:13.5px;line-height:1.55">Xuất file sao lưu để giữ bản dự phòng hoặc chuyển sang máy khác. Nhập file sẽ thay toàn bộ dữ liệu hiện tại trên máy này.</p>
+    <div class="btn-row">
+      <button class="btn primary" id="btnExport" type="button">Xuất file sao lưu</button>
+      <button class="btn" id="btnImport" type="button">Nhập file sao lưu</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+
+    <div class="section-title">Xoá dữ liệu</div>
+    <button class="btn danger" id="btnReset" type="button">Xoá toàn bộ dữ liệu trên máy này</button>
+    <p class="auto-note">Cài đặt tự lưu ngay khi bạn sửa.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var KEY = "quan-ly-phong-tro-v1";
+var ROOM_IDS = [];
+for (var f = 1; f <= 4; f++) for (var r = 1; r <= 7; r++) ROOM_IDS.push(String(f * 100 + r));
+
+function defaultSettings() {
+  return { house: "Nhà trọ của tôi", rent: 2500000, elec: 3500, waterMode: "meter",
+           water: 15000, wifi: 100000, trash: 30000, parking: 100000, service: 0 };
+}
+function blankRoom() {
+  return { vacant: false, tenant: "", phone: "", people: 1, vehicles: 0, rent: null,
+           elecOld: null, elecNew: null, waterOld: null, waterNew: null,
+           other: 0, otherNote: "", note: "", paid: 0 };
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && s.settings && s.months) {
+        var d = defaultSettings();
+        for (var k in d) if (s.settings[k] === undefined) s.settings[k] = d[k];
+        return s;
+      }
+    }
+  } catch (e) {}
+  return { settings: defaultSettings(), months: {} };
+}
+var state = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast("Máy hết chỗ lưu — hãy xuất file sao lưu"); }
+}
+
+function monthKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+var cursor = new Date(); cursor.setDate(1);
+var curKey = monthKey(cursor);
+
+function ensureMonth(key) {
+  if (state.months[key]) return state.months[key];
+  var prevKeys = Object.keys(state.months).filter(function (k) { return k < key; }).sort();
+  var prev = prevKeys.length ? state.months[prevKeys[prevKeys.length - 1]] : null;
+  var rooms = {};
+  ROOM_IDS.forEach(function (id) {
+    var room = blankRoom();
+    if (prev && prev.rooms[id]) {
+      var p = prev.rooms[id];
+      room.vacant = !!p.vacant; room.tenant = p.tenant || ""; room.phone = p.phone || "";
+      room.people = p.people == null ? 1 : p.people;
+      room.vehicles = p.vehicles || 0; room.rent = (p.rent == null ? null : p.rent);
+      room.elecOld = (p.elecNew == null ? p.elecOld : p.elecNew);
+      room.waterOld = (p.waterNew == null ? p.waterOld : p.waterNew);
+    }
+    rooms[id] = room;
+  });
+  state.months[key] = { rooms: rooms };
+  save();
+  return state.months[key];
+}
+function rooms() { return ensureMonth(curKey).rooms; }
+
+function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function fmt(n) { return Math.round(n).toLocaleString("vi-VN") + "đ"; }
+function fmtNum(n) { return (Math.round(n * 100) / 100).toLocaleString("vi-VN"); }
+
+function calc(room) {
+  var s = state.settings;
+  if (room.vacant) return { lines: [], total: 0, elecUse: 0, waterUse: 0, entered: true, warn: false };
+  var lines = [], warn = false;
+  var rent = room.rent == null ? num(s.rent) : num(room.rent);
+  lines.push({ name: "Tiền phòng", detail: "", amount: rent });
+
+  var elecUse = 0;
+  if (room.elecNew != null && room.elecOld != null) {
+    elecUse = num(room.elecNew) - num(room.elecOld);
+    if (elecUse < 0) { warn = true; elecUse = 0; }
+  }
+  lines.push({ name: "Tiền điện",
+    detail: (room.elecOld == null ? "?" : fmtNum(room.elecOld)) + " → " +
+            (room.elecNew == null ? "chưa nhập" : fmtNum(room.elecNew)) +
+            " · " + fmtNum(elecUse) + " kWh × " + fmt(s.elec),
+    amount: elecUse * num(s.elec) });
+
+  var waterUse = 0;
+  if (s.waterMode === "person") {
+    waterUse = num(room.people);
+    lines.push({ name: "Tiền nước",
+      detail: fmtNum(waterUse) + " người × " + fmt(s.water), amount: waterUse * num(s.water) });
+  } else {
+    if (room.waterNew != null && room.waterOld != null) {
+      waterUse = num(room.waterNew) - num(room.waterOld);
+      if (waterUse < 0) { warn = true; waterUse = 0; }
+    }
+    lines.push({ name: "Tiền nước",
+      detail: (room.waterOld == null ? "?" : fmtNum(room.waterOld)) + " → " +
+              (room.waterNew == null ? "chưa nhập" : fmtNum(room.waterNew)) +
+              " · " + fmtNum(waterUse) + " m³ × " + fmt(s.water),
+      amount: waterUse * num(s.water) });
+  }
+
+  if (num(s.wifi))    lines.push({ name: "Wifi", detail: "", amount: num(s.wifi) });
+  if (num(s.trash))   lines.push({ name: "Tiền rác", detail: "", amount: num(s.trash) });
+  if (num(s.parking) && num(room.vehicles))
+    lines.push({ name: "Gửi xe", detail: fmtNum(room.vehicles) + " xe × " + fmt(s.parking),
+                 amount: num(room.vehicles) * num(s.parking) });
+  if (num(s.service)) lines.push({ name: "Phí dịch vụ", detail: "", amount: num(s.service) });
+  if (num(room.other))
+    lines.push({ name: "Phí khác" + (room.otherNote ? " (" + room.otherNote + ")" : ""),
+                 detail: "", amount: num(room.other) });
+
+  var total = lines.reduce(function (a, l) { return a + l.amount; }, 0);
+  var entered = room.elecNew != null && (s.waterMode === "person" || room.waterNew != null);
+  return { lines: lines, total: total, elecUse: elecUse, waterUse: waterUse, entered: entered, warn: warn };
+}
+function statusOf(room, c) {
+  if (room.vacant) return { key: "vacant", label: "Trống", cls: "b-vacant" };
+  if (!c.entered) return { key: "unread", label: "Chưa nhập số", cls: "b-unread" };
+  if (num(room.paid) >= c.total) return { key: "paid", label: "Đã thu", cls: "b-paid" };
+  if (num(room.paid) > 0) return { key: "partial", label: "Thu một phần", cls: "b-partial" };
+  return { key: "unpaid", label: "Chưa thu tiền", cls: "b-unpaid" };
+}
+
+/* ---------- Render list ---------- */
+var filter = "all", query = "";
+var FILTERS = [
+  { key: "all", label: "Tất cả" }, { key: "unread", label: "Chưa nhập số" },
+  { key: "unpaid", label: "Chưa thu" }, { key: "partial", label: "Thu một phần" },
+  { key: "paid", label: "Đã thu" }, { key: "vacant", label: "Trống" }
+];
+function esc(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function render() {
+  var s = state.settings, rs = rooms();
+  document.getElementById("houseName").textContent = s.house || "Nhà trọ của tôi";
+  document.title = (s.house || "Nhà trọ") + " — Quản lý Phòng Trọ";
+  var parts = curKey.split("-");
+  document.getElementById("monthLabel").textContent = "Tháng " + Number(parts[1]) + "/" + parts[0];
+
+  var due = 0, got = 0, counts = { unread: 0, unpaid: 0, partial: 0, paid: 0, vacant: 0 }, occupied = 0;
+  ROOM_IDS.forEach(function (id) {
+    var room = rs[id], c = calc(room), st = statusOf(room, c);
+    counts[st.key]++;
+    if (!room.vacant) { occupied++; due += c.total; got += Math.min(num(room.paid), c.total); }
+  });
+  document.getElementById("sumDue").textContent = fmt(due);
+  document.getElementById("sumGot").textContent = fmt(got);
+  document.getElementById("sumLeft").textContent = fmt(Math.max(0, due - got));
+  var pct = due > 0 ? Math.round(got / due * 100) : 0;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressNote").textContent =
+    "Đã thu " + pct + "% · " + counts.paid + "/" + occupied + " phòng đã thu đủ" +
+    (counts.unread ? " · " + counts.unread + " phòng chưa nhập số" : "") +
+    (counts.vacant ? " · " + counts.vacant + " phòng trống" : "");
+
+  document.getElementById("chips").innerHTML = FILTERS.map(function (fl) {
+    var n = fl.key === "all" ? ROOM_IDS.length : counts[fl.key];
+    return '<button class="chip' + (filter === fl.key ? " on" : "") + '" data-filter="' + fl.key + '">' +
+           fl.label + " (" + n + ")</button>";
+  }).join("");
+
+  var html = "", anyShown = false;
+  for (var fl2 = 1; fl2 <= 4; fl2++) {
+    var cards = "", shown = 0, floorDue = 0;
+    ROOM_IDS.filter(function (id) { return id[0] === String(fl2); }).forEach(function (id) {
+      var room = rs[id], c = calc(room), st = statusOf(room, c);
+      if (!room.vacant) floorDue += Math.max(0, c.total - num(room.paid));
+      if (filter !== "all" && st.key !== filter) return;
+      if (query && (id + " " + (room.tenant || "")).toLowerCase().indexOf(query) === -1) return;
+      shown++; anyShown = true;
+      var sub = room.vacant ? "Chưa có khách" : (room.tenant || "Chưa ghi tên khách");
+      var totalHtml = room.vacant
+        ? '<div class="room-total">—</div>'
+        : '<div class="room-total">' + fmt(c.total) +
+          (num(room.paid) > 0 && num(room.paid) < c.total
+            ? "<small>còn thiếu " + fmt(c.total - num(room.paid)) + "</small>" : "") + "</div>";
+      cards += '<button class="room' + (room.vacant ? " vacant" : "") + '" data-room="' + id + '">' +
+        '<span class="room-top"><span class="room-no">' + id + '</span>' +
+        '<span class="badge ' + st.cls + '">' + st.label + "</span></span>" +
+        '<span class="room-tenant">' + esc(sub) + "</span>" + totalHtml + "</button>";
+    });
+    if (shown) {
+      html += '<div class="floor-title">Tầng ' + fl2 +
+        "<span>" + (floorDue > 0 ? "còn thiếu " + fmt(floorDue) : "đã thu đủ") + "</span></div>" +
+        '<div class="rooms">' + cards + "</div>";
+    }
+  }
+  document.getElementById("floors").innerHTML =
+    anyShown ? html : '<p class="empty-note">Không có phòng nào khớp.<br>Thử xoá tìm kiếm hoặc chọn “Tất cả”.</p>';
+}
+
+/* ---------- Room editor ---------- */
+var openRoomId = null;
+function $(id) { return document.getElementById(id); }
+function setVal(id, v) { $(id).value = (v == null ? "" : v); }
+function readNum(id, nullable) {
+  var v = $(id).value.trim();
+  if (v === "") return nullable ? null : 0;
+  var n = parseFloat(v);
+  return isNaN(n) ? (nullable ? null : 0) : n;
+}
+function openRoom(id) {
+  openRoomId = id;
+  var room = rooms()[id], s = state.settings;
+  var parts = curKey.split("-");
+  $("roomTitle").textContent = "Phòng " + id + " · Tháng " + Number(parts[1]) + "/" + parts[0];
+  setVal("fTenant", room.tenant); setVal("fPhone", room.phone);
+  setVal("fPeople", room.people); setVal("fVehicles", room.vehicles);
+  setVal("fRent", room.rent);
+  $("rentHint").textContent = "Để trống = dùng giá mặc định " + fmt(s.rent) + " (sửa trong Cài đặt).";
+  setVal("fElecOld", room.elecOld); setVal("fElecNew", room.elecNew);
+  setVal("fWaterOld", room.waterOld); setVal("fWaterNew", room.waterNew);
+  setVal("fOther", room.other || ""); setVal("fOtherNote", room.otherNote);
+  setVal("fNote", room.note); setVal("fPaid", room.paid || "");
+  $("waterMeterFields").style.display = s.waterMode === "person" ? "none" : "";
+  var wpn = $("waterPersonNote");
+  wpn.style.display = s.waterMode === "person" ? "" : "none";
+  wpn.textContent = "Tiền nước tính theo đầu người: " + fmt(s.water) + "/người/tháng (sửa trong Cài đặt).";
+  syncVacantSeg();
+  refreshBill();
+  $("roomOverlay").classList.add("open");
+}
+function syncVacantSeg() {
+  var room = rooms()[openRoomId];
+  var btns = $("vacantSeg").querySelectorAll("button");
+  btns.forEach(function (b) { b.classList.toggle("on", (b.dataset.v === "1") === !!room.vacant); });
+  $("roomFields").style.display = room.vacant ? "none" : "";
+}
+function pullRoom() {
+  var room = rooms()[openRoomId];
+  room.tenant = $("fTenant").value.trim();
+  room.phone = $("fPhone").value.trim();
+  room.people = Math.max(0, readNum("fPeople"));
+  room.vehicles = Math.max(0, readNum("fVehicles"));
+  room.rent = readNum("fRent", true);
+  room.elecOld = readNum("fElecOld", true);
+  room.elecNew = readNum("fElecNew", true);
+  room.waterOld = readNum("fWaterOld", true);
+  room.waterNew = readNum("fWaterNew", true);
+  room.other = readNum("fOther");
+  room.otherNote = $("fOtherNote").value.trim();
+  room.note = $("fNote").value.trim();
+  room.paid = Math.max(0, readNum("fPaid"));
+  save();
+  return room;
+}
+function refreshBill() {
+  var room = rooms()[openRoomId], c = calc(room);
+  $("readWarn").classList.toggle("show", c.warn);
+  var html = c.lines.map(function (l) {
+    return '<div class="bill-row"><div>' + esc(l.name) +
+      (l.detail ? '<div class="d">' + esc(l.detail) + "</div>" : "") +
+      '</div><div class="amt">' + fmt(l.amount) + "</div></div>";
+  }).join("");
+  html += '<div class="bill-total"><span>Tổng phải thu</span><span class="amt">' + fmt(c.total) + "</span></div>";
+  var left = c.total - num(room.paid);
+  html += '<div class="remain-line" style="color:' + (left <= 0 ? "var(--brand)" : "var(--red)") + '">' +
+    (left <= 0 ? "Đã thu đủ ✓" : "Còn thiếu " + fmt(left)) + "</div>";
+  $("billBox").innerHTML = html;
+  return c;
+}
+["fTenant","fPhone","fPeople","fVehicles","fRent","fElecOld","fElecNew","fWaterOld","fWaterNew",
+ "fOther","fOtherNote","fNote","fPaid"].forEach(function (id) {
+  $(id).addEventListener("input", function () { pullRoom(); refreshBill(); render(); });
+});
+$("vacantSeg").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  rooms()[openRoomId].vacant = b.dataset.v === "1";
+  save(); syncVacantSeg(); refreshBill(); render();
+});
+$("btnPaidFull").addEventListener("click", function () {
+  var room = pullRoom(), c = calc(room);
+  room.paid = c.total; setVal("fPaid", room.paid || "");
+  save(); refreshBill(); render(); toast("Phòng " + openRoomId + " đã thu đủ " + fmt(c.total));
+});
+$("btnUnpaid").addEventListener("click", function () {
+  var room = pullRoom(); room.paid = 0; setVal("fPaid", "");
+  save(); refreshBill(); render();
+});
+function billText() {
+  var room = rooms()[openRoomId], c = calc(room), s = state.settings;
+  var parts = curKey.split("-");
+  var lines = [
+    (s.house || "Nhà trọ") + " — Hoá đơn phòng " + openRoomId,
+    "Tháng " + Number(parts[1]) + "/" + parts[0] + (room.tenant ? " · " + room.tenant : ""),
+    "--------------------------"
+  ];
+  c.lines.forEach(function (l) {
+    lines.push(l.name + (l.detail ? " (" + l.detail + ")" : "") + ": " + fmt(l.amount));
+  });
+  lines.push("--------------------------");
+  lines.push("Tổng cộng: " + fmt(c.total));
+  if (num(room.paid) > 0) {
+    lines.push("Đã thu: " + fmt(room.paid));
+    if (c.total - num(room.paid) > 0) lines.push("Còn thiếu: " + fmt(c.total - num(room.paid)));
+  }
+  lines.push("Cảm ơn bạn!");
+  return lines.join("\n");
+}
+$("btnCopyBill").addEventListener("click", function () {
+  pullRoom();
+  var text = billText();
+  function done() { toast("Đã chép hoá đơn — dán vào Zalo để gửi khách"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+/* ---------- Settings ---------- */
+function openSettings() {
+  var s = state.settings;
+  setVal("sHouse", s.house); setVal("sRent", s.rent); setVal("sElec", s.elec);
+  $("sWaterMode").value = s.waterMode; setVal("sWater", s.water);
+  setVal("sWifi", s.wifi); setVal("sTrash", s.trash);
+  setVal("sParking", s.parking); setVal("sService", s.service);
+  syncWaterLabel();
+  $("settingsOverlay").classList.add("open");
+}
+function syncWaterLabel() {
+  $("sWaterLabel").textContent = $("sWaterMode").value === "person"
+    ? "Giá nước (đ/người/tháng)" : "Giá nước (đ/m³)";
+}
+function pullSettings() {
+  var s = state.settings;
+  s.house = $("sHouse").value.trim() || "Nhà trọ của tôi";
+  s.rent = Math.max(0, readNum("sRent"));
+  s.elec = Math.max(0, readNum("sElec"));
+  s.waterMode = $("sWaterMode").value;
+  s.water = Math.max(0, readNum("sWater"));
+  s.wifi = Math.max(0, readNum("sWifi"));
+  s.trash = Math.max(0, readNum("sTrash"));
+  s.parking = Math.max(0, readNum("sParking"));
+  s.service = Math.max(0, readNum("sService"));
+  save(); render();
+}
+["sHouse","sRent","sElec","sWater","sWifi","sTrash","sParking","sService"].forEach(function (id) {
+  $(id).addEventListener("input", pullSettings);
+});
+$("sWaterMode").addEventListener("change", function () { syncWaterLabel(); pullSettings(); });
+$("openSettings").addEventListener("click", openSettings);
+
+/* ---------- Backup ---------- */
+$("btnExport").addEventListener("click", function () {
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sao-luu-phong-tro-" + curKey + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast("Đã xuất file sao lưu");
+});
+$("btnImport").addEventListener("click", function () { $("importFile").click(); });
+$("importFile").addEventListener("change", function () {
+  var file = this.files && this.files[0];
+  this.value = "";
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var data = JSON.parse(reader.result);
+      if (!data || !data.settings || !data.months || typeof data.months !== "object")
+        throw new Error("bad");
+      state = data;
+      var d = defaultSettings();
+      for (var k in d) if (state.settings[k] === undefined) state.settings[k] = d[k];
+      save(); openSettings(); render();
+      toast("Đã nhập sao lưu thành công");
+    } catch (e) {
+      toast("File không đúng định dạng sao lưu của app");
+    }
+  };
+  reader.readAsText(file);
+});
+var resetArmed = false, resetTimer = null;
+$("btnReset").addEventListener("click", function () {
+  if (!resetArmed) {
+    resetArmed = true;
+    this.textContent = "Chạm lần nữa để xoá hẳn — không khôi phục được";
+    var btn = this;
+    resetTimer = setTimeout(function () {
+      resetArmed = false;
+      btn.textContent = "Xoá toàn bộ dữ liệu trên máy này";
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false;
+  this.textContent = "Xoá toàn bộ dữ liệu trên máy này";
+  state = { settings: defaultSettings(), months: {} };
+  save(); openSettings(); render();
+  toast("Đã xoá toàn bộ dữ liệu");
+});
+
+/* ---------- Wiring ---------- */
+document.getElementById("floors").addEventListener("click", function (e) {
+  var card = e.target.closest("[data-room]");
+  if (card) openRoom(card.dataset.room);
+});
+document.getElementById("chips").addEventListener("click", function (e) {
+  var chip = e.target.closest("[data-filter]");
+  if (chip) { filter = chip.dataset.filter; render(); }
+});
+$("search").addEventListener("input", function () {
+  query = this.value.trim().toLowerCase(); render();
+});
+function shiftMonth(delta) {
+  cursor.setMonth(cursor.getMonth() + delta);
+  curKey = monthKey(cursor);
+  ensureMonth(curKey);
+  render();
+}
+$("prevMonth").addEventListener("click", function () { shiftMonth(-1); });
+$("nextMonth").addEventListener("click", function () { shiftMonth(1); });
+document.querySelectorAll("[data-close]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    b.closest(".overlay").classList.remove("open");
+  });
+});
+document.querySelectorAll(".overlay").forEach(function (ov) {
+  ov.addEventListener("click", function (e) {
+    if (e.target === ov) ov.classList.remove("open");
+  });
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape")
+    document.querySelectorAll(".overlay.open").forEach(function (ov) { ov.classList.remove("open"); });
+});
+
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+
+ensureMonth(curKey);
+render();
+if (state.settings.house === "Nhà trọ của tôi" && !localStorage.getItem(KEY + "-welcomed")) {
+  try { localStorage.setItem(KEY + "-welcomed", "1"); } catch (e) {}
+  setTimeout(function () { toast("Chạm ⚙ ở góc trên để nhập tên nhà trọ và giá điện nước"); }, 500);
+}
+</script>
+</body>
+</html>
